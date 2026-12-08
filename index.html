@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 09</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+:root{--bg:#101827;--bg2:#17253a;--gold:#d9b574;--gold2:#f0d9a8;--paper:#fffaf1;--ink:#292e38;--muted:#827c71;--line:#e8dfce;--blue:#263f61;--green:#477a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer}
+.topbar{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#0b1220;border-bottom:1px solid #344258;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:40px;height:40px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:22px;border-radius:12px;transform:rotate(-5deg)}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand-name small{display:block;font-size:9px;color:#aab6c7;letter-spacing:3px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #52637a;background:#1b2a40;color:#fff;border-radius:9px;padding:10px 14px;transition:.25s}
+.btn:hover{background:#344b69;transform:translateY(-2px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172236;font-weight:800}
+.btn.icon{width:40px;height:40px;padding:0;font-size:17px}
+.progress-area{height:3px;background:#293950}
+.progress-bar{height:3px;background:var(--gold);width:0;transition:width .4s}
+.hero-strip{max-width:1150px;margin:23px auto 0;padding:0 20px;display:flex;justify-content:space-between;align-items:center;color:#aab7c8;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.hero-strip strong{color:var(--gold);font-weight:700}
+.reading-toolbar{position:sticky;top:76px;z-index:20;display:flex;justify-content:center;align-items:center;gap:7px;padding:12px;background:#121e30eF;backdrop-filter:blur(15px);border-bottom:1px solid #2c3b50;flex-wrap:wrap}
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+.page-count{font-size:13px;color:#c4ccda}
+.page-count input{width:46px;background:#0b1525;color:white;border:1px solid #53647b;padding:7px;border-radius:6px;text-align:center}
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+.book{width:min(1180px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;filter:drop-shadow(0 25px 40px #0008);transform-style:preserve-3d}
+.book:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;transform:translateX(-50%);z-index:5;pointer-events:none;background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2)}
+.page{min-width:0;min-height:735px;height:min(78vh,850px);position:relative;padding:60px clamp(28px,5vw,65px) 72px;background:var(--paper);color:var(--ink);font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.85;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d5c6aa transparent}
+.page.left{border-radius:12px 0 0 12px;border-right:1px solid #ddd1bc}
+.page.right{border-radius:0 12px 12px 0}
+.page h1{font-size:clamp(28px,3vw,39px);line-height:1.2;color:#1e3552;margin-top:0}
+.page h2{font-size:26px;color:#1e3552;border-bottom:1px solid #d8bd8b;padding-bottom:12px}
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+.page-number{position:absolute;bottom:23px;left:0;width:100%;text-align:center;font:12px 'DM Sans',sans-serif;color:#a39a89;letter-spacing:2px}
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+.cover{min-height:590px;height:100%;border:1px solid #cba96b;outline:5px solid #263d5a;outline-offset:-12px;background:radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),linear-gradient(145deg,#111e32,#243e5d 60%,#132238);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;color:white;position:relative;overflow:hidden}
+.cover:before,.cover:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #d9b57435;border-radius:50%}
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+.cover-emblem{width:82px;height:82px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:35px;margin-bottom:30px;box-shadow:0 0 30px #d9b57424}
+.cover-kicker{font:11px 'DM Sans',sans-serif;letter-spacing:5px;color:var(--gold2)}
+.cover h1{font-size:clamp(35px,5vw,57px);letter-spacing:5px;color:#f2d7a0;margin:23px 0}
+.cover h2{border:0;color:#fff;font-size:24px;letter-spacing:2px}
+.cover p{font:14px 'DM Sans',sans-serif;color:#d5ddeb;max-width:380px}
+.cover-bottom{position:absolute;bottom:42px;font:10px 'DM Sans',sans-serif;letter-spacing:3px;color:#d9bd86}
+.section-label{display:inline-flex;align-items:center;gap:8px;font:700 10px 'DM Sans',sans-serif;letter-spacing:2px;color:#9a7136;text-transform:uppercase;margin-bottom:16px}
+.section-label:before{content:"";width:22px;height:1px;background:#b18b50}
+.callout{background:#f2eee5;border-left:4px solid #c7a05b;padding:16px 19px;margin:21px 0;border-radius:0 8px 8px 0}
+.formula{background:linear-gradient(135deg,#edf1f5,#e4eaf0);color:#203b5c;border:1px solid #dce3e9;border-radius:9px;padding:18px;text-align:center;font-size:22px;font-weight:700;margin:20px 0;box-shadow:0 5px 15px #1a30400b}
+.example{border:1px solid #ded4c3;border-radius:10px;padding:19px;margin:20px 0;background:#fffdf8}
+.example-title{font:800 11px 'DM Sans',sans-serif;color:#a77b38;letter-spacing:2px;text-transform:uppercase}
+.diagram{background:#f3f0e9;border-radius:10px;padding:18px;margin:20px 0;text-align:center;border:1px solid #e6dfd1}
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{font:12px 'DM Sans',sans-serif;color:#81796c;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:18px 0;font:14px 'DM Sans',sans-serif}
+th,td{border:1px solid #ded6c8;padding:11px;text-align:center}
+th{background:#e9e5dc;color:#263d5a}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 8px 10px 45px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:9px;background:#243e5d;color:#fff;display:grid;place-items:center;font:700 13px 'DM Sans',sans-serif}
+.question{background:#fffdf8;border:1px solid #e1d8c9;border-radius:11px;padding:19px;margin:19px 0}
+.question-title{font:700 15px 'DM Sans',sans-serif;line-height:1.6}
+.question button{display:block;width:100%;text-align:left;margin:9px 0;padding:11px 14px;background:#edf0f3;color:#2c4058;border:1px solid #d9e0e5;border-radius:7px;font:14px 'DM Sans',sans-serif;transition:.2s}
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+.answer{display:none;margin-top:12px;padding:13px;border-radius:8px;background:#e7f1e7;color:#2e5036;font:14px 'DM Sans',sans-serif}
+.answer.show{display:block}
+.toc{position:fixed;z-index:50;top:0;left:-360px;width:330px;height:100vh;background:#101c2e;padding:25px;overflow-y:auto;transition:left .35s;box-shadow:15px 0 45px #0007}
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+.toc button{display:block;width:100%;text-align:left;margin:7px 0;background:#1a2b42;border:1px solid #354961}
+.toc button.selected{border-color:var(--gold);color:var(--gold)}
+.overlay{display:none;position:fixed;inset:0;z-index:49;background:#0009}
+.overlay.show{display:block}
+.bottom-info{max-width:1150px;margin:0 auto 30px;padding:0 20px;display:flex;justify-content:space-between;gap:10px;color:#9eacbf;font:12px 'DM Sans',sans-serif;flex-wrap:wrap}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#263d5a;color:white;padding:12px 20px;border:1px solid #d9b574;border-radius:30px;opacity:0;pointer-events:none;transition:.3s;z-index:100;font:13px 'DM Sans',sans-serif}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reader-dark .page{background:#202b39;color:#e9edf1}
+.reader-dark .page h1,.reader-dark .page h2,.reader-dark .page h3{color:#d6dfec}
+.reader-dark .formula,.reader-dark .callout,.reader-dark .diagram,.reader-dark .example,.reader-dark .question{background:#2b394a;color:#edf1f6;border-color:#48566a}
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{background:#3a4b60;color:white;border-color:#52647b}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+@keyframes flipNext{0%{transform:rotateY(0);filter:brightness(1)}40%{transform:rotateY(-13deg);filter:brightness(.8)}100%{transform:rotateY(0);filter:brightness(1)}}
+@keyframes flipPrev{0%{transform:rotateY(0);filter:brightness(1)}40%{transform:rotateY(13deg);filter:brightness(.8)}100%{transform:rotateY(0);filter:brightness(1)}}
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{display:none;min-height:75vh;height:auto;padding:35px 25px 65px;border-radius:10px!important;font-size:17px}
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-icon">✦</div><div class="brand-name">GATE MASTERY<small>THE DIGITAL LEARNING LIBRARY</small></div></div>
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+<div class="progress-area"><div class="progress-bar" id="progress"></div></div>
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 09</span>
+</div>
+<nav class="reading-toolbar">
+ <button class="btn icon" title="Decrease font" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" title="Increase font" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" title="Toggle reading mode" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" title="Bookmark this page" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count"><input id="pageInput" type="number" min="1" value="1"> / <span id="total"></span></span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+<main class="book-stage"><div class="book" id="book"></div></main>
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Choose a section to jump directly to that page.</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const pages=[
+{cover:true,title:"GRAPH THEORY",subtitle:"LESSON 09",description:"Chromatic Number · Independent Sets · Edge Coloring · Practice Theorems",tag:"DISCRETE MATHEMATICS"},
+{title:"Lesson 09 — Roadmap",body:`<div class="section-label">Lesson 09 · Overview</div><h1>Coloring & Independence</h1><p>This lesson develops vertex coloring, chromatic number, independent sets, graph bounds, edge coloring and important GATE practice results.</p><h2>What You Will Learn</h2><ol class="steps"><li>Proper vertex coloring and chromatic number</li><li>Chromatic numbers of standard graph families</li><li>Bipartite graphs and 2-colorability</li><li>Independent sets, maximality and independence number</li><li>Bounds involving chromatic number, independence number and complements</li><li>Edge coloring, Vizing's theorem and complete graphs</li><li>Practice problems on incidence graphs, paths, degree sums and graph joins</li></ol><div class="callout"><b>Learning objective:</b> Recognize which coloring parameter is being asked, apply the correct theorem and check the assumptions before using a formula.</div>`},
+{title:"Vertex Coloring & Chromatic Number",body:`<div class="section-label">01 · Vertex coloring</div><h1>Proper Vertex Coloring</h1><p>A <b>proper vertex coloring</b> assigns colors to the vertices of a graph G such that no two adjacent vertices receive the same color.</p><div class="formula">u adjacent to v  ⇒  color(u) ≠ color(v)</div><p>The <b>chromatic number</b>, written χ(G), is the minimum number of colors required for a proper vertex coloring of G.</p><div class="formula">χ(G) = minimum number of colors in a proper vertex coloring</div><h2>Important distinctions</h2><ul><li>Vertices that are not adjacent may share a color.</li><li>Every color class is an independent set.</li><li>χ(G) is a minimum, not the number of colors in an arbitrary coloring.</li><li>An edgeless graph with at least one vertex has χ(G) = 1.</li></ul><div class="callout"><b>GATE trap:</b> Vertex coloring prevents equal colors on adjacent vertices. Edge coloring prevents equal colors on incident edges.</div>`},
+{title:"Chromatic Numbers of Standard Graphs",body:`<div class="section-label">02 · Standard graph families</div><h1>Quick Chromatic Number Table</h1><table><tr><th>Graph</th><th>Chromatic number</th><th>Condition</th></tr><tr><td>Cycle C<sub>n</sub></td><td>2 if n even; 3 if n odd</td><td>n ≥ 3</td></tr><tr><td>Complete K<sub>n</sub></td><td>n</td><td>n ≥ 1</td></tr><tr><td>Complete bipartite K<sub>m,n</sub></td><td>2</td><td>m,n ≥ 1</td></tr><tr><td>Hypercube Q<sub>n</sub></td><td>2</td><td>n ≥ 1</td></tr><tr><td>Wheel W with n rim vertices</td><td>3 if n even; 4 if n odd</td><td>n ≥ 3</td></tr></table><h2>Why does parity matter for a cycle?</h2><p>An even cycle alternates between two colors and returns consistently to its start. An odd cycle forces the last vertex to be adjacent to the first vertex with the same alternating color, so a third color is required.</p><div class="example"><div class="example-title">Examples</div><p>χ(C₆) = 2, χ(C₇) = 3, χ(K₅) = 5 and χ(K₃,₄) = 2.</p></div><div class="callout"><b>Wheel convention:</b> Here W has n rim vertices plus one universal hub. The hub needs a color different from every rim vertex.</div>`},
+{title:"Wheel Graph Coloring",body:`<div class="section-label">03 · Wheel graph</div><h1>Chromatic Number of W</h1><p>A wheel has an n-vertex cycle as its rim and one hub adjacent to every rim vertex.</p><ul><li><b>n even:</b> The rim cycle is 2-colorable. The hub uses a third color, so χ(W) = 3.</li><li><b>n odd:</b> The rim is an odd cycle and needs 3 colors. The hub is adjacent to every rim vertex, so it needs a fourth color, giving χ(W) = 4.</li></ul><div class="formula">χ(W) = 3 (n even); &nbsp; χ(W) = 4 (n odd)</div><div class="example"><div class="example-title">GATE check</div><p>For a wheel with 8 rim vertices, χ(W) = 3. For a wheel with 7 rim vertices, χ(W) = 4.</p></div><div class="callout"><b>Watch the notation:</b> Some books define W<sub>n</sub> using total vertices rather than rim vertices. Read the definition in the question before substituting n.</div>`},
+{title:"Bipartite Graphs & 2-Colorability",body:`<div class="section-label">04 · Bipartite equivalence</div><h1>Bipartite ⇔ 2-Colorable</h1><p>A graph is bipartite if and only if its vertices can be partitioned into two independent sets. Equivalently, it is 2-colorable.</p><div class="formula">G is bipartite  ⇔  χ(G) ≤ 2</div><p>For a graph containing at least one edge, this means χ(G) = 2. An edgeless graph with at least one vertex has χ(G) = 1, but is still bipartite.</p><h2>Important examples</h2><ul><li>Every tree is bipartite.</li><li>Every even cycle is bipartite.</li><li>An odd cycle is not bipartite.</li><li>Every complete bipartite graph K<sub>m,n</sub> with m,n ≥ 1 has chromatic number 2.</li></ul><div class="callout"><b>Equivalent theorem:</b> A graph is bipartite if and only if it contains no odd cycle.</div>`},
+{title:"Independent Sets",body:`<div class="section-label">05 · Independence</div><h1>Independent Set & Independence Number</h1><p>An <b>independent set</b> is a subset of vertices in which no two distinct vertices are adjacent. The empty set and every singleton vertex set are independent.</p><p>A <b>maximal independent set (MIS)</b> is an independent set to which no further vertex can be added while preserving independence.</p><p>The <b>independence number</b>, denoted α(G) or sometimes β(G), is the maximum cardinality of an independent set.</p><div class="formula">α(G) = max{|S| : S is an independent vertex set}</div><h2>Maximal versus maximum</h2><ul><li><b>Maximal:</b> cannot be extended by adding another vertex.</li><li><b>Maximum:</b> has the largest possible size among all independent sets.</li><li>Every maximum independent set is maximal, but a maximal independent set need not be maximum.</li></ul><div class="callout"><b>GATE trap:</b> Maximal is about inclusion; maximum is about size.</div>`},
+{title:"Chromatic Number & Independence Bounds",body:`<div class="section-label">06 · Core inequalities</div><h1>Bounds Using α(G)</h1><p>Let G have n vertices and independence number α(G).</p><div class="formula">n / α(G) ≤ χ(G) ≤ n + 1 − α(G)</div><h2>Why is the lower bound true?</h2><p>Each color class is an independent set and therefore contains at most α(G) vertices. If k colors are used, n ≤ kα(G), so k ≥ n/α(G).</p><h2>Why is the upper bound true?</h2><p>Color a maximum independent set with one color, then assign a separate color to each remaining vertex. This uses 1 + (n − α(G)) colors.</p><div class="example"><div class="example-title">Example</div><p>If n = 12 and α(G) = 4, then 3 ≤ χ(G) ≤ 9.</p></div><div class="callout"><b>Use:</b> The lower bound gives a necessary minimum number of colors; the upper bound is a guaranteed coloring construction.</div>`},
+{title:"Degree-Based Coloring Bounds",body:`<div class="section-label">07 · Degree bounds</div><h1>Greedy Coloring & Average Degree</h1><p>A universally valid elementary bound is the greedy bound:</p><div class="formula">χ(G) ≤ Δ(G) + 1</div><p>Here Δ(G) is the maximum vertex degree. Order the vertices and color them one by one; each vertex has at most Δ(G) already-colored neighbors, so one of Δ(G)+1 colors is available.</p><h2>Important correction about average degree</h2><p>The statement χ(G) ≤ 1 + avgdeg(G) is <b>not true for every simple graph</b>. For example, a triangle together with many isolated vertices has average degree below 1 but chromatic number 3.</p><p>A correct refinement uses the <b>degeneracy</b> d(G), the maximum over all subgraphs of their minimum degree:</p><div class="formula">χ(G) ≤ d(G) + 1</div><p>Since d(G) can exceed the average degree of the whole graph, do not replace degeneracy by the whole-graph average degree.</p><div class="callout"><b>GATE safety:</b> Use Δ+1 as the simple universal upper bound. Apply a more specialized bound only when its exact assumptions are stated.</div>`},
+{title:"Regular Graphs & Complements",body:`<div class="section-label">08 · More bounds</div><h1>Regular Graphs & Complement Bounds</h1><p>For a d-regular graph, every vertex has degree d and the Handshaking Lemma gives nd = 2|E|.</p><p>For d ≥ 1, the graph has at least one edge and therefore χ(G) ≥ 2. For a d-regular graph with d ≥ 1, every independent set S has d|S| edges leaving S, and each outside vertex can be incident to at most d such edges; hence |S| ≤ n/2.</p><div class="formula">d-regular, d ≥ 1  ⇒  α(G) ≤ n/2  ⇒  χ(G) ≥ 2</div><h2>Nordhaus–Gaddum inequalities</h2><p>For a simple graph G of order n and its complement G̅:</p><div class="formula">χ(G) · χ(G̅) ≥ n</div><div class="formula">χ(G) + χ(G̅) ≥ 2√n</div><p>The complement has the same vertices; two distinct vertices are adjacent in G̅ exactly when they are not adjacent in G.</p><div class="callout"><b>Correction:</b> The proposed bound χ(G) ≥ n/(n−d) does not follow for a d-regular graph in general. Use only a proved bound with its assumptions.</div>`},
+{title:"Vertex & Edge Deletion",body:`<div class="section-label">09 · Deletion bounds</div><h1>What Happens When We Delete?</h1><p>Deleting a vertex or an edge cannot increase the chromatic number. Removing one vertex or one edge can reduce it by at most one.</p><div class="formula">χ(G) − 1 ≤ χ(G − v) ≤ χ(G)</div><div class="formula">χ(G) − 1 ≤ χ(G − e) ≤ χ(G)</div><h2>Intuition</h2><ul><li>After deleting a vertex, restrict an optimal coloring of G to the remaining vertices.</li><li>Conversely, color G−v optimally and give v one new color if necessary.</li><li>For an edge deletion, the old coloring remains valid; if the endpoints become eligible to share a color, at most one color can be saved in a suitable coloring argument.</li></ul><div class="callout"><b>Remember:</b> Both deletion operations have a possible drop of 0 or 1, never more than 1.</div>`},
+{title:"Maximum Edges for Fixed χ",body:`<div class="section-label">10 · Extremal graph result</div><h1>Maximum Edges with χ(G) = k</h1><p>Among simple graphs with n vertices and chromatic number exactly k, the maximum number of edges is attained by a <b>complete k-partite graph</b> whose part sizes are as equal as possible.</p><p>Vertices in the same part are non-adjacent; every pair of vertices in different parts is adjacent.</p><h2>Balanced partition</h2><p>Write n = qk + r, where 0 ≤ r &lt; k. In a balanced complete k-partite graph, r parts have size q+1 and k−r parts have size q.</p><div class="formula">Maximum edges = (n² − Σ aᵢ²) / 2</div><p>Here a₁,…,aₖ are the balanced part sizes. The formula counts all vertex pairs except pairs within the same part.</p><div class="example"><div class="example-title">Example: n = 7, k = 3</div><p>Balanced part sizes are 3, 2, 2. The edge count is (49 − 9 − 4 − 4)/2 = 16.</p></div>`},
+{title:"Edge Coloring & Vizing's Theorem",body:`<div class="section-label">11 · Edge coloring</div><h1>Edge Chromatic Number χ′(G)</h1><p>A proper <b>edge coloring</b> assigns colors to edges so that no two incident edges share a color. The minimum number of colors required is the edge chromatic number χ′(G).</p><p>Let Δ be the maximum degree of a simple graph. <b>Vizing's theorem</b> states:</p><div class="formula">Δ ≤ χ′(G) ≤ Δ + 1</div><p>The lower bound holds because all edges incident to a maximum-degree vertex need distinct colors. Vizing's theorem says one additional color always suffices for a simple graph.</p><h2>Two classes</h2><ul><li><b>Class 1:</b> χ′(G) = Δ.</li><li><b>Class 2:</b> χ′(G) = Δ+1.</li></ul><div class="callout"><b>Do not confuse:</b> χ(G) colors vertices; χ′(G) colors edges.</div>`},
+{title:"Edge Coloring of Complete Graphs",body:`<div class="section-label">12 · Complete graph formula</div><h1>χ′(Kₙ)</h1><p>For the complete graph Kₙ:</p><div class="formula">χ′(Kₙ) = n−1, when n is even</div><div class="formula">χ′(Kₙ) = n, when n is odd and n ≥ 3</div><p>For K₁ there are no edges, so χ′(K₁) = 0.</p><h2>Why the parity difference?</h2><p>When n is even, the edges can be decomposed into n−1 perfect matchings, each of which is one edge-color class. When n is odd, a color class cannot cover every vertex with a perfect matching, and n colors are required.</p><div class="example"><div class="example-title">Examples</div><p>χ′(K₆) = 5 and χ′(K₅) = 5. Note that these values happen to be equal, but for different parity cases.</p></div>`},
+{title:"Odd-Order Regular Graphs",body:`<div class="section-label">13 · Important theorem</div><h1>Odd-Order Regular Graph</h1><p>Let G be a simple Δ-regular graph with an odd number of vertices and Δ &gt; 0. Then:</p><div class="formula">χ′(G) = Δ + 1</div><h2>Reason</h2><p>Suppose Δ colors were sufficient. At every vertex, its Δ incident edges must all receive different colors. Thus every color would appear exactly once at every vertex, making each color class a perfect matching. But a perfect matching cannot exist on an odd number of vertices.</p><p>Therefore χ′(G) cannot equal Δ. By Vizing's theorem it is at most Δ+1, so it must equal Δ+1.</p><div class="callout"><b>Assumptions matter:</b> The graph must be regular, have odd order, and have positive degree. The edgeless graph is an exception to the stated conclusion.</div>`},
+{title:"Practice: Eulerian & Incidence Graph",body:`<div class="section-label">14 · Practice theorem</div><h1>Eulerian Check & Subset Graph</h1><h2>Eulerian graph reminder</h2><p>A connected graph is Eulerian if and only if every vertex has even degree. A disconnected graph may have an Euler circuit only when all vertices of nonzero degree lie in one connected component and all degrees are even.</p><h2>Subset incidence graph</h2><p>Let S = {1,2,3,4}. Form vertices from all 2-subsets and all 3-subsets. Join A to B when |A ∩ B| = 2.</p><ul><li>There are C(4,2) = 6 vertices from the 2-subsets.</li><li>There are C(4,3) = 4 vertices from the 3-subsets.</li><li>Each 2-subset is contained in exactly 2 three-subsets, so its degree is 2.</li><li>Each 3-subset contains exactly 3 two-subsets, so its degree is 3.</li></ul><div class="formula">|V| = 10, &nbsp; |E| = 6 × 2 = 12</div><p>The graph is connected and bipartite, but it is <b>not Eulerian</b> because the four 3-subset vertices have odd degree 3.</p><div class="callout"><b>GATE trap:</b> Bipartite does not imply Eulerian. Check every vertex degree for parity.</div>`},
+{title:"Practice: Subgraphs & Paths",body:`<div class="section-label">15 · Practice calculations</div><h1>Subgraph Monotonicity & Path Counting</h1><h2>Subgraph monotonicity</h2><p>If G is a <b>spanning subgraph</b> of H (same vertex set, with some edges removed), then:</p><div class="formula">α(G) ≥ α(H) &nbsp;&nbsp; and &nbsp;&nbsp; ω(G) ≤ ω(H)</div><p>With the same vertex set, removing edges can only make it easier to choose mutually non-adjacent vertices, and cannot create a larger clique. If the subgraph has fewer vertices too, these inequalities need not hold.</p><h2>Length-5 paths from a to b in K₁₀</h2><p>A path of length 5 has 5 edges and 6 distinct vertices. The endpoints a and b are fixed, leaving 4 ordered intermediate vertices selected from the remaining 8 vertices.</p><div class="formula">P(8,4) = 8 × 7 × 6 × 5 = 1,680</div><p>Equivalently, choose 4 vertices and arrange them: C(8,4) × 4! = 1,680.</p><div class="callout"><b>Counting trap:</b> The intermediate vertices are ordered along the path, so use permutations, not combinations alone.</div>`},
+{title:"Practice: Degree Sum & Join",body:`<div class="section-label">16 · Final practice results</div><h1>Degree Sum & Graph Join</h1><h2>12 edges and six degree-3 vertices</h2><p>By the Handshaking Lemma, the total degree sum is 2 × 12 = 24. The six degree-3 vertices contribute 6 × 3 = 18, leaving degree sum 6 for the remaining vertices.</p><p>At least one additional vertex is needed, so at least 7 vertices are required. This bound is achievable: take one universal vertex joined to every vertex of a 6-cycle. The six cycle vertices each have degree 3, the hub has degree 6, and the graph has 6 + 6 = 12 edges.</p><div class="formula">Minimum order = 7 vertices</div><h2>Join of two graphs</h2><p>The join G + H is formed by taking disjoint copies of G and H and adding every possible edge between a vertex of G and a vertex of H.</p><div class="formula">χ(G + H) = χ(G) + χ(H)</div><p>The color sets must be disjoint across the two graphs because every vertex in G is adjacent to every vertex in H.</p><div class="example"><div class="example-title">Example</div><p>If χ(G) = 3 and χ(H) = 2, then χ(G+H) = 5.</p></div>`},
+{title:"Lesson 09 — GATE Formula Sheet",body:`<div class="section-label">17 · Revision sheet</div><h1>Must-Remember Results</h1><table><tr><th>Concept</th><th>Result</th></tr><tr><td>Even cycle</td><td>χ(Cₙ)=2</td></tr><tr><td>Odd cycle</td><td>χ(Cₙ)=3</td></tr><tr><td>Complete graph</td><td>χ(Kₙ)=n</td></tr><tr><td>Bipartite graph</td><td>χ(G)≤2</td></tr><tr><td>Independence bound</td><td>n/α ≤ χ ≤ n+1−α</td></tr><tr><td>Greedy degree bound</td><td>χ ≤ Δ+1</td></tr><tr><td>Complement</td><td>χ(G)χ(G̅)≥n</td></tr><tr><td>Vizing</td><td>Δ ≤ χ′ ≤ Δ+1</td></tr><tr><td>Complete graph edge coloring</td><td>n−1 if n even; n if n odd ≥3</td></tr><tr><td>Join</td><td>χ(G+H)=χ(G)+χ(H)</td></tr></table><h2>Common GATE traps</h2><ul><li>Maximal independent set is not necessarily maximum.</li><li>χ(G) and χ′(G) are different parameters.</li><li>Bipartite does not mean Eulerian.</li><li>Average degree of the whole graph does not give χ ≤ 1+avgdeg in general.</li><li>For a regular graph, verify order and degree assumptions before using edge-coloring results.</li></ul>`},
+{title:"Lesson 09 — GATE Practice Quiz",body:`<div class="section-label">18 · Test your understanding</div><h1>GATE-Level Quick Quiz</h1><p>Select one answer for each question. Your score updates as you answer.</p>
+<div class="question"><div class="question-title">Q1. The chromatic number of C₉ is:</div><button onclick="answer(this,false)">A. 1</button><button onclick="answer(this,false)">B. 2</button><button onclick="answer(this,true)">C. 3</button><button onclick="answer(this,false)">D. 9</button><div class="answer"><b>Correct: C.</b><br>An odd cycle requires three colors.</div></div>
+<div class="question"><div class="question-title">Q2. A graph is bipartite if and only if it:</div><button onclick="answer(this,false)">A. Is Eulerian</button><button onclick="answer(this,true)">B. Is 2-colorable</button><button onclick="answer(this,false)">C. Is complete</button><button onclick="answer(this,false)">D. Has all degrees even</button><div class="answer"><b>Correct: B.</b><br>Bipartite graphs are exactly the graphs with no odd cycle, equivalently 2-colorable.</div></div>
+<div class="question"><div class="question-title">Q3. A maximal independent set is:</div><button onclick="answer(this,false)">A. Always the largest independent set</button><button onclick="answer(this,true)">B. Not extendable by adding another vertex</button><button onclick="answer(this,false)">C. Always unique</button><button onclick="answer(this,false)">D. A clique</button><div class="answer"><b>Correct: B.</b><br>Maximal is inclusion-wise; maximum is largest by cardinality.</div></div>
+<div class="question"><div class="question-title">Q4. If n=12 and α(G)=4, which lower bound follows for χ(G)?</div><button onclick="answer(this,false)">A. χ≥2</button><button onclick="answer(this,true)">B. χ≥3</button><button onclick="answer(this,false)">C. χ≥4</button><button onclick="answer(this,false)">D. χ≥8</button><div class="answer"><b>Correct: B.</b><br>n/α = 12/4 = 3.</div></div>
+<div class="question"><div class="question-title">Q5. By Vizing's theorem, a simple graph with maximum degree 5 has edge chromatic number:</div><button onclick="answer(this,false)">A. Exactly 5</button><button onclick="answer(this,true)">B. 5 or 6</button><button onclick="answer(this,false)">C. Exactly 6</button><button onclick="answer(this,false)">D. At most 7</button><div class="answer"><b>Correct: B.</b><br>Δ ≤ χ′(G) ≤ Δ+1.</div></div>
+<div class="question"><div class="question-title">Q6. χ′(K₇) equals:</div><button onclick="answer(this,false)">A. 5</button><button onclick="answer(this,false)">B. 6</button><button onclick="answer(this,true)">C. 7</button><button onclick="answer(this,false)">D. 8</button><div class="answer"><b>Correct: C.</b><br>For odd n≥3, χ′(Kₙ)=n.</div></div>
+<div class="question"><div class="question-title">Q7. The subset incidence graph described in this lesson is not Eulerian because:</div><button onclick="answer(this,false)">A. It is disconnected</button><button onclick="answer(this,true)">B. Some vertices have degree 3</button><button onclick="answer(this,false)">C. It is bipartite</button><button onclick="answer(this,false)">D. It has 10 vertices</button><div class="answer"><b>Correct: B.</b><br>Eulerian graphs require every vertex to have even degree (and connectivity conditions).</div></div>
+<div class="question"><div class="question-title">Q8. The number of length-5 paths from fixed a to fixed b in K₁₀ is:</div><button onclick="answer(this,false)">A. 8C4</button><button onclick="answer(this,true)">B. 1,680</button><button onclick="answer(this,false)">C. 3,360</button><button onclick="answer(this,false)">D. 10P5</button><div class="answer"><b>Correct: B.</b><br>Choose and order four intermediate vertices: 8P4 = 1,680.</div></div>
+<div class="question"><div class="question-title">Q9. If χ(G)=3 and χ(H)=2, then χ(G+H) is:</div><button onclick="answer(this,false)">A. 3</button><button onclick="answer(this,false)">B. 4</button><button onclick="answer(this,true)">C. 5</button><button onclick="answer(this,false)">D. 6</button><div class="answer"><b>Correct: C.</b><br>The chromatic numbers add under graph join.</div></div>
+<div class="question"><div class="question-title">Q10. The minimum number of vertices for a simple graph with 12 edges and six degree-3 vertices is:</div><button onclick="answer(this,false)">A. 6</button><button onclick="answer(this,true)">B. 7</button><button onclick="answer(this,false)">C. 8</button><button onclick="answer(this,false)">D. 12</button><div class="answer"><b>Correct: B.</b><br>A hub joined to a 6-cycle gives 7 vertices, 12 edges and six degree-3 vertices.</div></div>
+<div class="callout" id="score">Your score: 0 / 0 attempted</div>`},
+{title:"Lesson 09 — Completion Checklist",body:`<div class="section-label">19 · Lesson completed</div><h1>Your Lesson 09 Checklist</h1><p>Before moving to the next lecture, make sure you can explain and apply these results without looking at the notes.</p><div class="example"><label><input type="checkbox"> Define proper vertex coloring and χ(G).</label><br><br><label><input type="checkbox"> Find chromatic numbers of cycles, complete graphs, bipartite graphs, hypercubes and wheels.</label><br><br><label><input type="checkbox"> Explain the equivalence between bipartite and 2-colorable graphs.</label><br><br><label><input type="checkbox"> Distinguish maximal and maximum independent sets.</label><br><br><label><input type="checkbox"> Apply n/α ≤ χ ≤ n+1−α.</label><br><br><label><input type="checkbox"> Use Δ+1 as the greedy coloring upper bound.</label><br><br><label><input type="checkbox"> Apply the Nordhaus–Gaddum inequalities.</label><br><br><label><input type="checkbox"> State Vizing's theorem and χ′(Kₙ).</label><br><br><label><input type="checkbox"> Solve incidence graph, path-counting and degree-sum problems.</label><br><br><label><input type="checkbox"> Apply χ(G+H)=χ(G)+χ(H).</label></div><h2 style="text-align:center;margin-top:40px">MASTER THE CONCEPT</h2><p style="text-align:center">Color adjacent vertices differently. Keep independent sets pairwise non-adjacent.</p><div class="callout"><b>Next step:</b> Revise the formula sheet, then solve the quiz again without notes.</div>`}
+];
+
+let current=0,fontSize=17,score=0,answered=0,touchX=0;
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+  const data=pages[i],el=document.createElement("article");
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+  if(data.cover){
+   el.innerHTML=`<div class="cover">
+    <div class="cover-emblem">✦</div>
+    <div class="cover-kicker">${data.tag}</div>
+    <h1>${data.title}</h1><h2>${data.subtitle}</h2>
+    <p>${data.description}</p>
+    <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+   </div><div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+`<div class="page-number">${i+1}</div>`;
+  }
+  book.appendChild(el);
+ });
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+ document.getElementById("progress").style.width=((current+1)/pages.length*100)+"%";
+ const lessonLabel=document.querySelector(".hero-strip span:last-child");
+ if(lessonLabel)lessonLabel.textContent="Volume 01 · Lesson 09";
+ localStorage.setItem("gm-graph-lesson09-page",current);
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+function turn(direction){
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+ render();
+ setTimeout(()=>book.classList.remove("turn-next","turn-prev"),720);
+}
+function next(){if(current<pages.length-1)turn(1)}
+function previous(){if(current>0)turn(-1)}
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){current=n-1;render()}
+}
+function changeFont(n){fontSize=Math.max(14,Math.min(25,fontSize+n));render()}
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+ showToast(body.classList.contains("reader-dark")?"Night reading mode enabled":"Day reading mode enabled");
+}
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function buildTOC(){
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.textContent=(i+1).toString().padStart(2,"0")+"  ·  "+(p.title||"Cover");
+  b.dataset.page=i;
+  b.onclick=()=>{current=i;render();toggleTOC()};
+  document.getElementById("tocList").appendChild(b);
+ });
+}
+function bookmark(){
+ let list=JSON.parse(localStorage.getItem("gm-graph-lesson09-bookmarks")||"[]");
+ if(list.includes(current))list=list.filter(x=>x!==current);
+ else list.push(current);
+ localStorage.setItem("gm-graph-lesson09-bookmarks",JSON.stringify(list));
+ showToast(list.includes(current)?"Page saved to bookmarks":"Bookmark removed");
+}
+function showBookmarks(){
+ const list=JSON.parse(localStorage.getItem("gm-graph-lesson09-bookmarks")||"[]");
+ if(!list.length){showToast("No saved pages yet");return}
+ const choice=prompt("Saved pages: "+list.map(x=>x+1).join(", ")+". Enter page number to open:");
+ if(choice!==null&&Number.isInteger(Number(choice))&&Number(choice)>=1&&Number(choice)<=pages.length){
+  current=Number(choice)-1;render();
+ }
+}
+function answer(btn,correct){
+ const q=btn.closest(".question");
+ if(q.dataset.done)return;
+ q.dataset.done="1";
+ answered++;
+ if(correct){score++;btn.style.background="#cce6cf";btn.style.borderColor="#72a67b"}
+ else{btn.style.background="#f1d4d0";btn.style.borderColor="#d69b91"}
+ q.querySelectorAll("button").forEach(b=>b.disabled=true);
+ q.querySelector(".answer").classList.add("show");
+ const scoreBox=document.getElementById("score");
+ if(scoreBox)scoreBox.textContent="Your score: "+score+" / "+answered+" attempted";
+}
+function showToast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+ if(e.key==="Escape"&&document.getElementById("toc").classList.contains("open"))toggleTOC();
+});
+book.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+window.addEventListener("resize",render);
+current=Math.min(Number(localStorage.getItem("gm-graph-lesson09-page")||0),pages.length-1);
+buildTOC();
+render();
+</script>
+</body>
+</html>
